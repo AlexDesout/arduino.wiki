@@ -3,7 +3,7 @@
 ![Prototype du module](assets/images/prototype.jpg)
 
 ## Résumé rapide
-Ce module basé sur **Arduino** mesure la **GSR (Galvanic Skin Response)*, envoie les données via **MQTT** vers **Node-RED**, et déclenche un **buzzer GT520** et affiche un texte sur l'écran OLED selon des seuils définis.
+Ce module basé sur **Arduino** mesure la **GSR (Galvanic Skin Response)*, envoie les données via **MQTT** vers **Node-RED**, et déclenche un **buzzer GT520** et affiche le niveau de stress (faible, moyen, élevé) sur l'écran OLED selon des seuils définis.
 
 ---
 
