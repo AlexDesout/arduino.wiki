@@ -67,6 +67,8 @@ Un module basé sur **Arduino** mesurant la **GSR (Galvanic Skin Response)**, af
 
 ## Screenshots
 <img width="1119" height="441" alt="Capture d&#39;écran 2025-12-01 213435" src="https://github.com/user-attachments/assets/265ac9ad-acf4-4265-a798-0b02b59712a3" />
+<img width="654" height="631" alt="Capture d&#39;écran 2025-12-01 213600" src="https://github.com/user-attachments/assets/e8124010-7865-43fe-93ba-7d8c745e8136" />
+
 
 ---
 
