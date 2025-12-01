@@ -159,7 +159,8 @@ void loop() {
     "type": "websocket out",
     "path": "/ws/stress"
   }
-] ```
+]
+```
 
 ## WebSocket Dashboard (Site Web)
 
