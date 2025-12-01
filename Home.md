@@ -8,7 +8,6 @@ Un module basé sur **Arduino** mesurant la **GSR (Galvanic Skin Response)**, af
 ---
 
 ## Diagramme général
-<img width="800" height="640" alt="circuit_image (1)" src="https://github.com/user-attachments/assets/70f025c3-b30d-4e2e-9cae-3def971a84b2" />
 
 (à faire)
 
@@ -60,6 +59,17 @@ Un module basé sur **Arduino** mesurant la **GSR (Galvanic Skin Response)**, af
 ![Schéma Fritzing](assets/images/circuit_fritzing.png)
 
 ---
+
+## Schéma électrique simplifié
+<img width="800" height="640" alt="circuit_image (1)" src="https://github.com/user-attachments/assets/70f025c3-b30d-4e2e-9cae-3def971a84b2" />
+
+---
+
+## Screenshots
+<img width="1119" height="441" alt="Capture d&#39;écran 2025-12-01 213435" src="https://github.com/user-attachments/assets/265ac9ad-acf4-4265-a798-0b02b59712a3" />
+
+---
+
 
 ## Firmware Arduino
 
