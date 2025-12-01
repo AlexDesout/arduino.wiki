@@ -1,6 +1,7 @@
-# Module Santé pour Home Trainer
+# Module Santé sur Arduino
 
-![Prototype Home Trainer](assets/images/prototype.jpg)
+<img width="852" height="473" alt="capteurs" src="https://github.com/user-attachments/assets/f8ade581-3373-410c-b79f-fe3b877c10d7" />
+
 
 Un module basé sur **Arduino** mesurant la **GSR (Galvanic Skin Response)**, affichant les informations sur un écran OLED, jouant des mélodies adaptées selon le niveau de stress, envoyant les données via **MQTT** vers Node-RED et un **dashboard web** via WebSocket.
 
