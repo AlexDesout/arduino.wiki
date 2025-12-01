@@ -134,8 +134,7 @@ void loop() {
 - **WebSocket** envoie la valeur GSR vers le dashboard web personnalisé  
 
 **Screenshot du dashboard Node-RED :**
-![Node-RED Dashboard](assets/images/node_red_dashboard.png)
-
+<img width="898" height="642" alt="image" src="https://github.com/user-attachments/assets/c9bd4b04-75b0-49ce-809e-8d25ee4e7205" />
 **Extrait JSON du flow :**  
 ```json
 [
