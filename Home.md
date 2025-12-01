@@ -159,6 +159,67 @@ void loop() {
     "type": "websocket out",
     "path": "/ws/stress"
   }
-]
+] ```
+
+## WebSocket Dashboard (Site Web)
+
+Cette section présente l’interface web que nous avons développée pour visualiser le niveau de stress en temps réel via WebSocket.  
+Contrairement au dashboard Node-RED, cette interface est **entièrement personnalisée**, dynamique, et affiche un graphique mis à jour instantanément.
+
+---
+
+## ⚡ Objectif de la WebSocket
+
+L’idée est de transmettre la valeur du capteur GSR **en direct** depuis Node-RED vers une page web.  
+Cela permet :
+
+- un **dashboard léger** et accessible depuis n’importe quel navigateur ;
+- une **visualisation fluide** du signal GSR ;
+- la possibilité d’ajouter des fonctionnalités spécifiques (export JSON, timer, interaction utilisateur) ;
+- une **base préparatoire** pour une future application mobile ou interface finale utilisateur.
+
+---
+
+## 📡 Mise en place de la WebSocket dans Node-RED
+
+Node-RED permet de créer très simplement un serveur WebSocket via le nœud **`websocket out`**.
+
+### Étapes :
+
+1. Ajouter un nœud **WebSocket Out** (`ws out`).
+2. Créer une nouvelle connexion WebSocket :
+   - Exemple d’URL :  
+     ```
+     ws://<adresse-ip-node-red>:1880/ws/stress
+     ```
+3. Relier la sortie du traitement GSR (ou l’entrée MQTT contenant la valeur) vers ce nœud.
+4. Déployer.
+
+Dès lors, chaque valeur GSR reçue par Node-RED est automatiquement envoyée à la page web connectée.
+
+---
+
+## 🖥️ Fonctionnement général de l’interface Web
+
+Le fichier principal gère :
+
+- la **connexion WebSocket** ;
+- la **réception de la valeur GSR** ;
+- l’affichage texte *stress actuel* + *moyenne* ;
+- la mise à jour d’un **graphique Chart.js** ;
+- le mode **Play / Pause** ;
+- un système d’**export JSON** après capture de 60 s.
+
+---
+
+## 💬 Connexion WebSocket
+
+```javascript
+const ws = new WebSocket("ws://172.20.10.12:1880/ws/stress");
+
+ws.onopen = () => {
+    statusDiv.textContent = "✅ Connecté au WebSocket Node-RED";
+};
+
 
 
