@@ -113,3 +113,39 @@ void loop() {
     lastPub = millis();
   }
 }
+
+## Node-RED Flow
+
+- **Entrée MQTT GSR** → **Calcul du stress** → **Dashboard + alertes + MQTT commandes**  
+- **Commandes musicales et OLED** renvoyées sur `homeTrainerCastres/Group3-A/CMD`  
+- **WebSocket** envoie la valeur GSR vers le dashboard web personnalisé  
+
+**Screenshot du dashboard Node-RED :**
+![Node-RED Dashboard](assets/images/node_red_dashboard.png)
+
+**Extrait JSON du flow :**  
+```json
+[
+  {
+    "id": "mqtt_in_gsr",
+    "type": "mqtt in",
+    "topic": "homeTrainerCastres/Group3-A/GSR",
+    "broker": "98d5fac648a03327"
+  },
+  {
+    "id": "function_stress",
+    "type": "function",
+    "func": "let gsr = Number(msg.payload);\nlet cmd=''; let oledText='';\nif(gsr<400){cmd='PLAY_LOW'; oledText='STRESS: LOW';} else if(gsr<650){cmd='PLAY_MID'; oledText='STRESS: MEDIUM';} else {cmd='PLAY_HIGH'; oledText='STRESS: HIGH';}\nmsg.payload=cmd+';OLED:'+oledText;\nreturn msg;"
+  },
+  {
+    "id": "mqtt_out_cmd",
+    "type": "mqtt out",
+    "topic": "homeTrainerCastres/Group3-A/CMD"
+  },
+  {
+    "id": "010b99dece89a19c",
+    "type": "websocket out",
+    "path": "/ws/stress"
+  }
+]
+
