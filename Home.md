@@ -113,8 +113,8 @@ void loop() {
     mqtt_client.publish(topic_gsr, String(value).c_str());
     lastPub = millis();
   }
-}``
-
+}
+```
 ## Node-RED Flow
 
 - **Entrée MQTT GSR** → **Calcul du stress** → **Dashboard + alertes + MQTT commandes**  
@@ -149,4 +149,5 @@ void loop() {
     "path": "/ws/stress"
   }
 ]
+
 
