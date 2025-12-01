@@ -1,39 +1,32 @@
 # Module Santé pour Home Trainer
 
-![Prototype du module](assets/images/prototype.jpg)
+![Prototype Home Trainer](assets/images/prototype.jpg)
 
-## Résumé rapide
-Ce module basé sur **Arduino** mesure la **GSR (Galvanic Skin Response)*, envoie les données via **MQTT** vers **Node-RED**, et déclenche un **buzzer GT520** et affiche le niveau de stress (faible, moyen, élevé) sur l'écran OLED selon des seuils définis.
+Un module basé sur **Arduino** mesurant la **GSR (Galvanic Skin Response)**, affichant les informations sur un écran OLED, jouant des mélodies adaptées selon le niveau de stress, envoyant les données via **MQTT** vers Node-RED et un **dashboard web** via WebSocket.
 
 ---
 
-## Table des matières
-- [Project Overview](Project_Overview.md)
-- [Prerequisites](Prerequisites.md)
-- [Parts Required](Parts_Required.md)
-- [Wiring / Circuit Diagram](Wiring_Circuit.md)
-- [Firmware](Firmware.md)
-- [Node-RED](NodeRED.md)
-- [Tests & Results](Tests_Results.md)
-- [Conclusion & Improvements](Conclusion_Improvements.md)
+## Diagramme général
+
+(à faire)
 
 
-**Rôle de chaque composant :**
-- GSR Sensor : mesure la conductance de la peau
-- Arduino : lit les capteurs et contrôle les sorties
-- MQTT Broker : relai des données vers Node-RED
-- Node-RED Dashboard : visualisation et alertes
-- OLED Display : affichage en temps réel
-- Buzzer GT520 : alertes sonores selon seuils
+### Rôle de chaque composant
+- **GSR Sensor** : mesure la conductance de la peau  
+- **Arduino** : lit le capteur, contrôle le buzzer et l’écran  
+- **MQTT Broker** : relai des données vers Node-RED  
+- **Node-RED Dashboard** : visualisation et alertes  
+- **OLED Display** : affichage en temps réel  
+- **Buzzer GT520** : alertes sonores selon seuils  
 
-> Pourquoi ce projet : mesurer la réponse physiologique et intégrer le module dans Home Trainer.
+> **Pourquoi ce projet ?** Mesurer la réponse physiologique et intégrer le module dans Home Trainer.
 
 ---
 
 ## Prérequis
-- [Node-RED](https://www.youtube.com/watch?v=FErbbMu88HA)
-- [MQTT Broker Mosquitto](https://www.youtube.com/watch?v=5VuUNGnq9UM&t=275s)
-- PlatformIO / Arduino IDE (compiler et téléverser le firmware)
+- [Node-RED](https://www.youtube.com/watch?v=FErbbMu88HA)  
+- [MQTT Broker Mosquitto](https://www.youtube.com/watch?v=5VuUNGnq9UM&t=275s)  
+- PlatformIO / Arduino IDE (compiler et téléverser le firmware)  
 
 ---
 
@@ -53,36 +46,69 @@ Ce module basé sur **Arduino** mesure la **GSR (Galvanic Skin Response)*, envoi
 
 ## Schéma & câblage
 
-**Schéma Fritzing / logique :**
-![Schéma Fritzing](assets/images/circuit_fritzing.png)
-
 **Tableau des connexions Arduino :**
 
 | Composant | Broche Arduino | Notes |
 |-----------|----------------|-------|
 | GSR Sensor | A0 | ADC 10 bits |
 | OLED 0.96" | SDA / SCL | I2C |
-| Buzzer GT520 | D5 | Déclenchement selon seuil |
+| Buzzer GT520 | D3 | Musique selon seuil |
+
+**Schéma Fritzing / logique :**
+![Schéma Fritzing](assets/images/circuit_fritzing.png)
 
 ---
 
-## Firmware (Code essentiel)
+## Firmware Arduino
+
+### Librairies utilisées
+- `Arduino.h`  
+- `WiFi.h`  
+- `PubSubClient.h` (MQTT)  
+- `U8g2lib.h` (OLED)  
+- `Wire.h` (I2C)  
+
+### Fonctionnalités principales
+1. Lecture GSR et publication MQTT toutes les 10 secondes  
+2. Réception des commandes via MQTT pour musique + OLED  
+3. Affichage cyclique du niveau de stress sur OLED  
+4. Buzzer joue mélodies adaptées (LOW, MEDIUM, HIGH)  
+5. Connexion WiFi et envoi de l’adresse MAC pour identification  
+
+### Snippet essentiel
 
 ```cpp
-// Lecture GSR
-float gsr_raw = analogRead(A0);
-float gsr_uS = gsr_raw * (5.0 / 1023.0); // Normalisation approximative
+void mqttCallback(char* topic, byte* payload, unsigned int length){
+    String msg = "";
+    for(int i=0;i<length;i++) msg += (char)payload[i];
 
-// Envoi MQTT
-client.publish("home-trainer/gsr", String(gsr_uS).c_str());
+    int sep = msg.indexOf(';');
+    if(sep != -1){
+        String cmd = msg.substring(0, sep);
+        String oled = msg.substring(sep+1);
 
-// Buzzer / alertes
-if(gsr_uS > seuil) {
-    digitalWrite(BUZZER_PIN, HIGH);
-} else {
-    digitalWrite(BUZZER_PIN, LOW);
+        if(cmd == "PLAY_LOW") playMelody(tune_low, dur_low, sizeof(tune_low)/sizeof(int));
+        else if(cmd == "PLAY_MID") playMelody(tune_mid, dur_mid, sizeof(tune_mid)/sizeof(int));
+        else if(cmd == "PLAY_HIGH") playMelody(tune_high, dur_high, sizeof(tune_high)/sizeof(int));
+
+        if(oled.startsWith("OLED:")){
+            String text = oled.substring(5);
+            showText(text);
+        }
+    } else {
+        if(msg == "PLAY_LOW") playMelody(tune_low, dur_low, sizeof(tune_low)/sizeof(int));
+        else if(msg == "PLAY_MID") playMelody(tune_mid, dur_mid, sizeof(tune_mid)/sizeof(int));
+        else if(msg == "PLAY_HIGH") playMelody(tune_high, dur_high, sizeof(tune_high)/sizeof(int));
+    }
 }
 
-// OLED Display
-// Affichage cyclique : GSR, statut buzzer
+void loop() {
+  if (!mqtt_client.connected()) connectMQTT();
+  mqtt_client.loop();
 
+  if (millis() - lastPub > 10000) {
+    int value = analogRead(GSR_PIN);
+    mqtt_client.publish(topic_gsr, String(value).c_str());
+    lastPub = millis();
+  }
+}
