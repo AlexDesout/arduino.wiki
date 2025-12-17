@@ -169,58 +169,143 @@ Contrairement au dashboard Node-RED, cette interface est **entièrement personna
 
 ---
 
-## ⚡ Objectif de la WebSocket
+# WebSocket – Accès temps réel aux données GSR
 
-L’idée est de transmettre la valeur du capteur GSR **en direct** depuis Node-RED vers une page web.  
-Cela permet :
-
-- un **dashboard léger** et accessible depuis n’importe quel navigateur ;
-- une **visualisation fluide** du signal GSR ;
-- la possibilité d’ajouter des fonctionnalités spécifiques (export JSON, timer, interaction utilisateur) ;
-- une **base préparatoire** pour une future application mobile ou interface finale utilisateur.
+L’intégration d’une **WebSocket** est une brique stratégique du projet. Elle permet de s'affranchir des limites du dashboard natif pour diffuser les données physiologiques vers n'importe quelle interface web personnalisée.
 
 ---
 
-## 📡 Mise en place de la WebSocket dans Node-RED
+## 1. Pourquoi ce choix technique ?
 
-Node-RED permet de créer très simplement un serveur WebSocket via le nœud **`websocket out`**.
+Contrairement à une requête classique (où le client demande une info au serveur), la WebSocket établit un **tunnel permanent**. 
 
-### Étapes :
-
-1. Ajouter un nœud **WebSocket Out** (`ws out`).
-2. Créer une nouvelle connexion WebSocket :
-   - Exemple d’URL :  
-     ```
-     ws://<adresse-ip-node-red>:1880/ws/stress
-     ```
-3. Relier la sortie du traitement GSR (ou l’entrée MQTT contenant la valeur) vers ce nœud.
-4. Déployer.
-
-Dès lors, chaque valeur GSR reçue par Node-RED est automatiquement envoyée à la page web connectée.
+* **Réactivité** : Les données sont "poussées" par Node-RED dès qu'elles arrivent de l'Arduino. C'est idéal pour le signal GSR qui nécessite une visualisation fluide.
+* **Découplage** : Cette architecture sépare la logique de calcul (Back-end sur Node-RED) de l'interface visuelle (Front-end). On peut ainsi modifier le design de l'application sans jamais toucher au code de l'Arduino.
+* **Multi-utilisateurs** : Plusieurs clients peuvent se connecter simultanément au même flux de données.
 
 ---
 
-## 🖥️ Fonctionnement général de l’interface Web
+## 2. Mise en place du serveur (Node-RED)
 
-Le fichier principal gère :
+La création du point d'accès s'effectue via un nœud **`websocket out`**. Il agit comme un pont (bridge) entre le protocole MQTT et le Web.
 
-- la **connexion WebSocket** ;
-- la **réception de la valeur GSR** ;
-- l’affichage texte *stress actuel* + *moyenne* ;
-- la mise à jour d’un **graphique Chart.js** ;
-- le mode **Play / Pause** ;
-- un système d’**export JSON** après capture de 60 s.
+* **Point d'accès (Endpoint)** : `ws://[IP_NODE_RED]:1880/ws/stress`  
+  Remplacez `[IP_NODE_RED]` par l'adresse IP de votre serveur Node-RED.
+* **Données (Payload)** : Le serveur diffuse une chaîne de caractères (String) contenant la valeur brute de conductance (0-1023).
+* **Diffusion (Broadcast)** : Permet à plusieurs utilisateurs de suivre la session simultanément, utile pour un coach ou plusieurs observateurs.
+
+
+⚠️ En environnement local, il est nécessaire de vérifier que les connexions WebSocket sont autorisées (pare-feu, réseau local, etc.).
+
+> **Note technique** : Le nœud WebSocket est configuré en mode "Listen on", ce qui signifie que c'est le serveur Node-RED qui attend que le navigateur vienne se connecter à lui.
 
 ---
 
-## 💬 Connexion WebSocket
+## 3. Développement de l'Interface Client
+
+Le script JavaScript de la page web gère le cycle de vie de la donnée.  
+Voici un exemple complet des principaux événements d’une WebSocket côté client :
 
 ```javascript
-const ws = new WebSocket("ws://172.20.10.12:1880/ws/stress");
+// Création de la connexion WebSocket
+const socket = new WebSocket('ws://[IP_NODE_RED]:1880/ws/stress');
 
-ws.onopen = () => {
-    statusDiv.textContent = "✅ Connecté au WebSocket Node-RED";
+// Connexion ouverte
+socket.onopen = () => {
+    console.log("✅ Connecté au serveur WebSocket");
+    statusDiv.textContent = "✅ Connecté";
+    statusDiv.style.color = "green";
 };
+
+// Réception d'un message (valeur GSR)
+socket.onmessage = (event) => {
+    const value = Number(event.data); // conversion en nombre
+    maFonctionGraphique(value);       // mise à jour du graphique
+    calculerMoyenneStress(value);     // calcul de la moyenne
+};
+
+// Gestion des erreurs
+socket.onerror = (error) => {
+    console.error("❌ Erreur WebSocket:", error);
+    statusDiv.textContent = "❌ Erreur WebSocket";
+    statusDiv.style.color = "red";
+};
+
+// Fermeture de la connexion
+socket.onclose = () => {
+    console.warn("⚠️ WebSocket fermé");
+    statusDiv.textContent = "⚠️ WebSocket fermé";
+    statusDiv.style.color = "orange";
+};
+```
+## 4. Fonctionnalités avancées de l'Interface
+
+L'interface web dépasse le simple affichage de données ; elle sert de **démonstrateur** pour illustrer la flexibilité du système une fois la donnée extraite de l'environnement Arduino vers un navigateur moderne.
+
+### 📈 Visualisation en Temps Réel (Chart.js)
+Grâce à l'intégration de la bibliothèque **Chart.js**, nous transformons le flux de chiffres bruts en une courbe dynamique et fluide.
+
+* **Analyse visuelle** : cette visualisation permet de détecter immédiatement des tendances de stress ou des réponses électrodermales invisibles sur un simple afficheur LCD.
+* **Réactivité** : le graphique se met à jour à chaque message reçu via le tunnel WebSocket.
+
+**Exemple de code minimal :**
+
+```javascript
+// Connexion WebSocket
+const socket = new WebSocket('ws://[IP_NODE_RED]:1880/ws/stress');
+
+// Initialisation Chart.js
+const ctx = document.getElementById('stressChart').getContext('2d');
+const stressChart = new Chart(ctx, {
+    type: 'line',
+    data: { labels: [], datasets: [{ label: 'Stress GSR', data: [], borderColor: 'green', fill: false }] },
+    options: { animation: false, scales: { y: { suggestedMin: 0, suggestedMax: 1023 } } }
+});
+
+// Réception des données
+socket.onmessage = (event) => {
+    // Conversion de la donnée texte en nombre
+    const value = Number(event.data); // Payload attendu : entier 0-1023
+    // Mise à jour graphique
+    stressChart.data.labels.push('');
+    stressChart.data.datasets[0].data.push(value);
+    if(stressChart.data.labels.length > 50) {
+        stressChart.data.labels.shift();
+        stressChart.data.datasets[0].data.shift();
+    }
+    stressChart.update();
+};
+```
+
+### ⏱️ Intelligence Logicielle et Filtrage
+
+Déporter les calculs côté client permet d’ajouter une couche d’intelligence sans alourdir l’Arduino :
+
+* **Lissage des données** : moyenne glissante pour filtrer le bruit de mesure.
+* **Chronométrage automatique** : normalisation des sessions (ex. 60 secondes) pour comparer les résultats entre utilisateurs.
+
+### 💾 Persistance et Exportation (JSON)
+
+L’interface permet d’exporter les données pour un suivi à long terme :
+
+* **Export dynamique** : téléchargement instantané des mesures à la fin de la séance.
+* **Interopérabilité** : format JSON compatible avec d’autres logiciels de suivi ou d’analyse.
+* **Exemple JSON exporté** :
+
+```json
+{
+  "name": "Utilisateur1",
+  "values": [512, 530, 495, 500],
+  "average": 509.25
+}
+```
+
+
+---
+
+**Aperçu de l'interface et de ses outils :**
+<img width="654" height="631" alt="Interface Web Custom" src="https://github.com/user-attachments/assets/e8124010-7865-43fe-93ba-7d8c745e8136" />
+
 
 
 
