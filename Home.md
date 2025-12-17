@@ -12,7 +12,7 @@ Un module basé sur **Arduino** mesurant la **GSR (Galvanic Skin Response)**, af
 (à faire)
 
 
-### Rôle de chaque composant
+### 1. Rôle de chaque composant
 - **GSR Sensor** : mesure la conductance de la peau  
 - **Arduino** : lit le capteur, contrôle le buzzer et l’écran  
 - **MQTT Broker** : relai des données vers Node-RED  
@@ -62,20 +62,13 @@ Un module basé sur **Arduino** mesurant la **GSR (Galvanic Skin Response)**, af
 
 ---
 
-## Screenshots
-<img width="1119" height="441" alt="Capture d&#39;écran 2025-12-01 213435" src="https://github.com/user-attachments/assets/265ac9ad-acf4-4265-a798-0b02b59712a3" />
-<img width="654" height="631" alt="Capture d&#39;écran 2025-12-01 213600" src="https://github.com/user-attachments/assets/e8124010-7865-43fe-93ba-7d8c745e8136" />
-
-
----
-
-# 🛠️ Firmware Arduino (ESP32)
+## 🛠️ Firmware Arduino (ESP32)
 
 Le firmware de l'ESP32 est conçu comme une architecture **multi-services**. Il ne se contente pas de lire un capteur ; il gère en parallèle la connectivité réseau, le traitement des commandes et le feedback utilisateur (visuel et sonore).
 
 ---
 
-## 📚 Environnement Technique
+### 📚 Environnement Technique
 
 Le projet s'appuie sur plusieurs bibliothèques standards pour assurer la robustesse des communications et de l'affichage :
 
@@ -88,11 +81,11 @@ Le projet s'appuie sur plusieurs bibliothèques standards pour assurer la robust
 
 ---
 
-## ⚙️ Architecture du Logiciel
+### ⚙️ Architecture du Logiciel
 
 Le code est structuré de manière **non-bloquante**. L'utilisation de la fonction `delay()` a été proscrite au profit de `millis()` pour garantir que l'ESP32 reste à l'écoute du réseau en permanence.
 
-### 1. Service de Monitoring (GSR)
+#### 1. Service de Monitoring (GSR)
 Le capteur GSR est échantillonné toutes les 10 secondes. La valeur brute (0-1023) est immédiatement publiée sur le topic MQTT dédié.
 
 ```cpp
@@ -109,7 +102,7 @@ void loop() {
 }
 ```
 
-### 2. Service de Rétroaction (Musique & OLED)
+#### 2. Service de Rétroaction (Musique & OLED)
 L'ESP32 agit comme un actionneur intelligent. Il reçoit des messages complexes du serveur Node-RED et les interprète via un **mini-protocole de communication** que nous avons défini.
 
 | Commande reçue | Action Physique | État Visualisé |
@@ -123,7 +116,7 @@ L'ESP32 agit comme un actionneur intelligent. Il reçoit des messages complexes 
 
 ---
 
-## 🔍 Focus Technique : Parsing des messages (Callback)
+### 🔍 Focus Technique : Parsing des messages (Callback)
 
 Pour réduire le nombre de messages circulant sur le réseau, nous avons implémenté un système de **parsing** (analyse) permettant d'envoyer une commande sonore et une commande visuelle dans un seul paquet MQTT, séparés par un point-virgule `;`.
 
@@ -152,54 +145,82 @@ void mqttCallback(char* topic, byte* payload, unsigned int length){
 }
 ```
 
-## 🛡️ Robustesse et Résilience
+### 🛡️ Robustesse et Résilience
 
 Le firmware intègre une routine de surveillance du lien Wi-Fi et du Broker MQTT. En cas de perte de connexion, l'ESP32 tente une reconnexion automatique sans bloquer l'exécution locale du code, assurant ainsi la continuité du service dès le rétablissement du réseau.
 
 ---
 
-### Node-RED Flow
+## 🧠 Node-RED : Le Cœur Logique du Système
 
-- **Entrée MQTT GSR** → **Calcul du stress** → **Dashboard + alertes + MQTT commandes**  
-- **Commandes musicales et OLED** renvoyées sur `homeTrainerCastres/Group3-A/CMD`  
-- **WebSocket** envoie la valeur GSR vers le dashboard web personnalisé  
+Node-RED agit comme une **passerelle intelligente (Gateway)**. Il centralise les données capteurs, traite la logique de décision et redistribue les flux vers les différentes interfaces (Dashboard, MQTT et WebSocket).
 
-**Screenshot du dashboard Node-RED :**
-<img width="898" height="642" alt="image" src="https://github.com/user-attachments/assets/c9bd4b04-75b0-49ce-809e-8d25ee4e7205" />
-**Extrait JSON du flow :**  
-```json
-[
-  {
-    "id": "mqtt_in_gsr",
-    "type": "mqtt in",
-    "topic": "homeTrainerCastres/Group3-A/GSR",
-    "broker": "98d5fac648a03327"
-  },
-  {
-    "id": "function_stress",
-    "type": "function",
-    "func": "let gsr = Number(msg.payload);\nlet cmd=''; let oledText='';\nif(gsr<400){cmd='PLAY_LOW'; oledText='STRESS: LOW';} else if(gsr<650){cmd='PLAY_MID'; oledText='STRESS: MEDIUM';} else {cmd='PLAY_HIGH'; oledText='STRESS: HIGH';}\nmsg.payload=cmd+';OLED:'+oledText;\nreturn msg;"
-  },
-  {
-    "id": "mqtt_out_cmd",
-    "type": "mqtt out",
-    "topic": "homeTrainerCastres/Group3-A/CMD"
-  },
-  {
-    "id": "010b99dece89a19c",
-    "type": "websocket out",
-    "path": "/ws/stress"
-  }
-]
+---
+
+### ⚙️ Architecture du Flux
+
+Le traitement des données suit une chaîne logique optimisée pour le temps réel :
+
+1.  **Collecte** : Réception de la valeur GSR brute via le topic MQTT `homeTrainerCastres/Group3-A/GSR`.
+2.  **Analyse** : Calcul du niveau de stress et génération des ordres de feedback via un nœud "Function".
+3.  **Action** : Publication des commandes combinées (Buzzer + OLED) sur le topic `homeTrainerCastres/Group3-A/CMD`.
+4.  **Diffusion Web** : Transmission instantanée de la donnée vers l'interface utilisateur personnalisée via un canal **WebSocket** (`/ws/stress`).
+
+---
+
+### 🔍 Algorithme de Calcul du Stress
+
+Nous avons implémenté un script JavaScript pour convertir la valeur analogique en ordres concrets. Ce nœud prépare un message "packagé" qui réduit la charge réseau en envoyant deux instructions en un seul paquet.
+
+```javascript
+// Extraction de la valeur brute
+let gsr = Number(msg.payload);
+let cmd = ''; 
+let oledText = '';
+
+// Logique de détermination des seuils
+if (gsr < 400) {
+    cmd = 'PLAY_LOW'; 
+    oledText = 'STRESS: LOW';
+} else if (gsr < 650) {
+    cmd = 'PLAY_MID'; 
+    oledText = 'STRESS: MEDIUM';
+} else {
+    cmd = 'PLAY_HIGH'; 
+    oledText = 'STRESS: HIGH';
+}
+
+// Construction du message combiné (Protocole personnalisé)
+// Format : "COMMANDE_SONORE;OLED:Texte_à_afficher"
+msg.payload = cmd + ';OLED:' + oledText;
+
+return msg;
 ```
 
-# WebSocket – Accès temps réel aux données GSR
+### 📊 Visualisation et Monitoring
+
+En plus de l'interface web personnalisée, un **Dashboard Node-RED** a été configuré. Il sert d'outil de diagnostic rapide pour valider les seuils de stress et vérifier la bonne réception des messages MQTT sans avoir recours à des outils tiers.
+
+#### Screenshot du Dashboard de contrôle :
+<img width="898" height="642" alt="Dashboard Node-RED" src="https://github.com/user-attachments/assets/c9bd4b04-75b0-49ce-809e-8d25ee4e7205" />
+
+#### Screenshot de l'interface liée au Dashboard :
+<img width="654" height="631" alt="Capture d&#39;écran 2025-12-01 213600" src="https://github.com/user-attachments/assets/e8124010-7865-43fe-93ba-7d8c745e8136" />
+
+---
+
+> [!TIP]
+> **Note technique** : Le nœud **WebSocket out** est configuré pour diffuser les données en mode **"Broadcast"**. Cette architecture permet à plusieurs clients (navigateurs, tablettes ou smartphones) de visualiser la session de test en temps réel et de manière synchrone.
+
+---
+
+## WebSocket – Accès temps réel aux données GSR
 
 L’intégration d’une **WebSocket** est une brique stratégique du projet. Elle permet de s'affranchir des limites du dashboard natif pour diffuser les données physiologiques vers n'importe quelle interface web personnalisée.
 
 ---
 
-## 1. Pourquoi ce choix technique ?
+### 1. Pourquoi ce choix technique ?
 
 Contrairement à une requête classique (où le client demande une info au serveur), la WebSocket établit un **tunnel permanent**. 
 
@@ -209,7 +230,7 @@ Contrairement à une requête classique (où le client demande une info au serve
 
 ---
 
-## 2. Mise en place du serveur (Node-RED)
+### 2. Mise en place du serveur (Node-RED)
 
 La création du point d'accès s'effectue via un nœud **`websocket out`**. Il agit comme un pont (bridge) entre le protocole MQTT et le Web.
 
@@ -225,7 +246,7 @@ La création du point d'accès s'effectue via un nœud **`websocket out`**. Il a
 
 ---
 
-## 3. Développement de l'Interface Client
+### 3. Développement de l'Interface Client
 
 Le script JavaScript de la page web gère le cycle de vie de la donnée.  
 Voici un exemple complet des principaux événements d’une WebSocket côté client :
@@ -262,11 +283,11 @@ socket.onclose = () => {
     statusDiv.style.color = "orange";
 };
 ```
-## 4. Fonctionnalités avancées de l'Interface
+### 4. Fonctionnalités avancées de l'Interface
 
 L'interface web dépasse le simple affichage de données ; elle sert de **démonstrateur** pour illustrer la flexibilité du système une fois la donnée extraite de l'environnement Arduino vers un navigateur moderne.
 
-### 📈 Visualisation en Temps Réel (Chart.js)
+#### 📈 Visualisation en Temps Réel (Chart.js)
 Grâce à l'intégration de la bibliothèque **Chart.js**, nous transformons le flux de chiffres bruts en une courbe dynamique et fluide.
 
 * **Analyse visuelle** : cette visualisation permet de détecter immédiatement des tendances de stress ou des réponses électrodermales invisibles sur un simple afficheur LCD.
@@ -301,14 +322,14 @@ socket.onmessage = (event) => {
 };
 ```
 
-### ⏱️ Intelligence Logicielle et Filtrage
+#### ⏱️ Intelligence Logicielle et Filtrage
 
 Déporter les calculs côté client permet d’ajouter une couche d’intelligence sans alourdir l’Arduino :
 
 * **Lissage des données** : moyenne glissante pour filtrer le bruit de mesure.
 * **Chronométrage automatique** : normalisation des sessions (ex. 60 secondes) pour comparer les résultats entre utilisateurs.
 
-### 💾 Persistance et Exportation (JSON)
+#### 💾 Persistance et Exportation (JSON)
 
 L’interface permet d’exporter les données pour un suivi à long terme :
 
@@ -331,11 +352,11 @@ L’interface permet d’exporter les données pour un suivi à long terme :
 
 <img width="1119" height="441" alt="Capture d&#39;écran 2025-12-01 213435" src="https://github.com/user-attachments/assets/265ac9ad-acf4-4265-a798-0b02b59712a3" />
 
-## 5. Intérêt pour le projet Home Trainer
+### 5. Intérêt pour le projet Home Trainer
 
 L’intégration d’une WebSocket et d’une interface web personnalisable apporte plusieurs avantages stratégiques pour le projet **Home Trainer**.
 
-### 🎨 Personnalisation de l’expérience utilisateur
+#### 🎨 Personnalisation de l’expérience utilisateur
 Chaque coach ou utilisateur peut disposer d’un tableau de bord adapté à ses besoins :
 * Choix des métriques à afficher (GSR, fréquence cardiaque, etc.).
 * Design et organisation des graphiques et indicateurs.
@@ -347,15 +368,15 @@ Les données collectées peuvent être exploitées par différents systèmes ou 
 * Logiciels d’analyse statistique ou de suivi de performance.
 * Intégration facile de nouveaux capteurs ou modules sans modifier le microcontrôleur.
 
-### 📊 Collecte et analyse avancée
+#### 📊 Collecte et analyse avancée
 L’architecture permet de centraliser les informations issues de plusieurs capteurs et utilisateurs pour obtenir des statistiques globales et des tendances sur le stress et la performance.
 
-### ⚙️ Découplage Front-End / Back-End
+#### ⚙️ Découplage Front-End / Back-End
 * L’Arduino se concentre sur la collecte des données physiologiques.
 * Node-RED gère le traitement et la diffusion via MQTT/WebSocket.
 * L’interface web ne s’occupe que de l’affichage, des calculs légers et de l’interaction avec l’utilisateur, permettant une maintenance et une évolution simplifiées.
 
-### 🚀 Base pour évolutions futures
+#### 🚀 Base pour évolutions futures
 Cette architecture prépare le projet à accueillir de nouvelles fonctionnalités :
 * Nouvelles métriques ou capteurs.
 * Analyse en temps réel plus complexe.
