@@ -55,9 +55,6 @@ Un module basé sur **Arduino** mesurant la **GSR (Galvanic Skin Response)**, af
 | OLED 0.96" | SDA / SCL | I2C |
 | Buzzer GT520 | D3 | Musique selon seuil |
 
-**Schéma Fritzing / logique :**
-![Schéma Fritzing](assets/images/circuit_fritzing.png)
-
 ---
 
 ## Schéma électrique simplifié
@@ -72,62 +69,96 @@ Un module basé sur **Arduino** mesurant la **GSR (Galvanic Skin Response)**, af
 
 ---
 
+# 🛠️ Firmware Arduino (ESP32)
 
-## Firmware Arduino
+Le firmware de l'ESP32 est conçu comme une architecture **multi-services**. Il ne se contente pas de lire un capteur ; il gère en parallèle la connectivité réseau, le traitement des commandes et le feedback utilisateur (visuel et sonore).
 
-### Librairies utilisées
-- `Arduino.h`  
-- `WiFi.h`  
-- `PubSubClient.h` (MQTT)  
-- `U8g2lib.h` (OLED)  
-- `Wire.h` (I2C)  
+---
 
-### Fonctionnalités principales
-1. Lecture GSR et publication MQTT toutes les 10 secondes  
-2. Réception des commandes via MQTT pour musique + OLED  
-3. Affichage cyclique du niveau de stress sur OLED  
-4. Buzzer joue mélodies adaptées (LOW, MEDIUM, HIGH)  
-5. Connexion WiFi et envoi de l’adresse MAC pour identification  
+## 📚 Environnement Technique
 
-### Snippet essentiel
+Le projet s'appuie sur plusieurs bibliothèques standards pour assurer la robustesse des communications et de l'affichage :
+
+| Librairie | Rôle |
+| :--- | :--- |
+| `WiFi.h` | Gestion de la couche réseau et de la connexion au point d'accès. |
+| `PubSubClient.h` | Implémentation du protocole MQTT (Publish/Subscribe). |
+| `U8g2lib.h` | Moteur graphique pour l'écran OLED SSD1306 (performances supérieures à Adafruit). |
+| `Wire.h` | Communication I2C pour l'écran. |
+
+---
+
+## ⚙️ Architecture du Logiciel
+
+Le code est structuré de manière **non-bloquante**. L'utilisation de la fonction `delay()` a été proscrite au profit de `millis()` pour garantir que l'ESP32 reste à l'écoute du réseau en permanence.
+
+### 1. Service de Monitoring (GSR)
+Le capteur GSR est échantillonné toutes les 10 secondes. La valeur brute (0-1023) est immédiatement publiée sur le topic MQTT dédié.
+
+```cpp
+// Publication périodique de la valeur GSR
+void loop() {
+    if (!mqtt_client.connected()) connectMQTT();
+    mqtt_client.loop();
+
+    if (millis() - lastPub > 10000) {
+        int value = analogRead(GSR_PIN);
+        mqtt_client.publish(topic_gsr, String(value).c_str());
+        lastPub = millis();
+    }
+}
+```
+
+### 2. Service de Rétroaction (Musique & OLED)
+L'ESP32 agit comme un actionneur intelligent. Il reçoit des messages complexes du serveur Node-RED et les interprète via un **mini-protocole de communication** que nous avons défini.
+
+| Commande reçue | Action Physique | État Visualisé |
+| :--- | :--- | :--- |
+| `PLAY_LOW` | Mélodie calme (Buzzer) | État de Repos |
+| `PLAY_MID` | Mélodie modérée | Stress Modéré |
+| `PLAY_HIGH` | Mélodie rapide/alerte | Stress Élevé |
+| `OLED:Texte` | Affichage dynamique | Message personnalisé |
+
+
+
+---
+
+## 🔍 Focus Technique : Parsing des messages (Callback)
+
+Pour réduire le nombre de messages circulant sur le réseau, nous avons implémenté un système de **parsing** (analyse) permettant d'envoyer une commande sonore et une commande visuelle dans un seul paquet MQTT, séparés par un point-virgule `;`.
 
 ```cpp
 void mqttCallback(char* topic, byte* payload, unsigned int length){
     String msg = "";
-    for(int i=0;i<length;i++) msg += (char)payload[i];
+    for(int i=0; i<length; i++) msg += (char)payload[i];
 
+    // Recherche du séparateur de protocole
     int sep = msg.indexOf(';');
+    
     if(sep != -1){
-        String cmd = msg.substring(0, sep);
-        String oled = msg.substring(sep+1);
+        // Extraction des deux ordres distincts
+        String musicCmd = msg.substring(0, sep);
+        String oledText = msg.substring(sep+1);
 
-        if(cmd == "PLAY_LOW") playMelody(tune_low, dur_low, sizeof(tune_low)/sizeof(int));
-        else if(cmd == "PLAY_MID") playMelody(tune_mid, dur_mid, sizeof(tune_mid)/sizeof(int));
-        else if(cmd == "PLAY_HIGH") playMelody(tune_high, dur_high, sizeof(tune_high)/sizeof(int));
-
-        if(oled.startsWith("OLED:")){
-            String text = oled.substring(5);
-            showText(text);
+        // Exécution simultanée
+        triggerMusic(musicCmd); 
+        if(oledText.startsWith("OLED:")) {
+            showOnScreen(oledText.substring(5));
         }
     } else {
-        if(msg == "PLAY_LOW") playMelody(tune_low, dur_low, sizeof(tune_low)/sizeof(int));
-        else if(msg == "PLAY_MID") playMelody(tune_mid, dur_mid, sizeof(tune_mid)/sizeof(int));
-        else if(msg == "PLAY_HIGH") playMelody(tune_high, dur_high, sizeof(tune_high)/sizeof(int));
+        // Traitement d'une commande simple
+        triggerMusic(msg);
     }
 }
-
-void loop() {
-  if (!mqtt_client.connected()) connectMQTT();
-  mqtt_client.loop();
-
-  if (millis() - lastPub > 10000) {
-    int value = analogRead(GSR_PIN);
-    mqtt_client.publish(topic_gsr, String(value).c_str());
-    lastPub = millis();
-  }
-}
 ```
-## Node-RED Flow
+
+## 🛡️ Robustesse et Résilience
+
+Le firmware intègre une routine de surveillance du lien Wi-Fi et du Broker MQTT. En cas de perte de connexion, l'ESP32 tente une reconnexion automatique sans bloquer l'exécution locale du code, assurant ainsi la continuité du service dès le rétablissement du réseau.
+
+---
+
+### Node-RED Flow
 
 - **Entrée MQTT GSR** → **Calcul du stress** → **Dashboard + alertes + MQTT commandes**  
 - **Commandes musicales et OLED** renvoyées sur `homeTrainerCastres/Group3-A/CMD`  
