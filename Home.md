@@ -62,13 +62,13 @@ Un module basé sur **Arduino** mesurant la **GSR (Galvanic Skin Response)**, af
 
 ---
 
-## 🛠️ Firmware Arduino (ESP32)
+## Firmware Arduino (ESP32)
 
 Le firmware de l'ESP32 est conçu comme une architecture **multi-services**. Il ne se contente pas de lire un capteur ; il gère en parallèle la connectivité réseau, le traitement des commandes et le feedback utilisateur (visuel et sonore).
 
 ---
 
-### 📚 Environnement Technique
+### Environnement Technique
 
 Le projet s'appuie sur plusieurs bibliothèques standards pour assurer la robustesse des communications et de l'affichage :
 
@@ -116,7 +116,7 @@ L'ESP32 agit comme un actionneur intelligent. Il reçoit des messages complexes 
 
 ---
 
-### 🔍 Focus Technique : Parsing des messages (Callback)
+### Focus Technique : Parsing des messages (Callback)
 
 Pour réduire le nombre de messages circulant sur le réseau, nous avons implémenté un système de **parsing** (analyse) permettant d'envoyer une commande sonore et une commande visuelle dans un seul paquet MQTT, séparés par un point-virgule `;`.
 
@@ -145,13 +145,13 @@ void mqttCallback(char* topic, byte* payload, unsigned int length){
 }
 ```
 
-### 🛡️ Robustesse et Résilience
+### Robustesse et Résilience
 
 Le firmware intègre une routine de surveillance du lien Wi-Fi et du Broker MQTT. En cas de perte de connexion, l'ESP32 tente une reconnexion automatique sans bloquer l'exécution locale du code, assurant ainsi la continuité du service dès le rétablissement du réseau.
 
 ---
 
-## 🧠 Node-RED : Le Cœur Logique du Système
+## Node-RED : Le Cœur Logique du Système
 
 Node-RED agit comme une **passerelle intelligente (Gateway)**. Il centralise les données capteurs, traite la logique de décision et redistribue les flux vers les différentes interfaces (Dashboard, MQTT et WebSocket).
 
@@ -168,7 +168,7 @@ Le traitement des données suit une chaîne logique optimisée pour le temps ré
 
 ---
 
-### 🔍 Algorithme de Calcul du Stress
+### Algorithme de Calcul du Stress
 
 Nous avons implémenté un script JavaScript pour convertir la valeur analogique en ordres concrets. Ce nœud prépare un message "packagé" qui réduit la charge réseau en envoyant deux instructions en un seul paquet.
 
@@ -197,7 +197,7 @@ msg.payload = cmd + ';OLED:' + oledText;
 return msg;
 ```
 
-### 📊 Visualisation et Monitoring
+### Visualisation et Monitoring
 
 En plus de l'interface web personnalisée, un **Dashboard Node-RED** a été configuré. Il sert d'outil de diagnostic rapide pour valider les seuils de stress et vérifier la bonne réception des messages MQTT sans avoir recours à des outils tiers.
 
@@ -287,7 +287,7 @@ socket.onclose = () => {
 
 L'interface web dépasse le simple affichage de données ; elle sert de **démonstrateur** pour illustrer la flexibilité du système une fois la donnée extraite de l'environnement Arduino vers un navigateur moderne.
 
-#### 📈 Visualisation en Temps Réel (Chart.js)
+#### Visualisation en Temps Réel (Chart.js)
 Grâce à l'intégration de la bibliothèque **Chart.js**, nous transformons le flux de chiffres bruts en une courbe dynamique et fluide.
 
 * **Analyse visuelle** : cette visualisation permet de détecter immédiatement des tendances de stress ou des réponses électrodermales invisibles sur un simple afficheur LCD.
@@ -322,14 +322,14 @@ socket.onmessage = (event) => {
 };
 ```
 
-#### ⏱️ Intelligence Logicielle et Filtrage
+#### Intelligence Logicielle et Filtrage
 
 Déporter les calculs côté client permet d’ajouter une couche d’intelligence sans alourdir l’Arduino :
 
 * **Lissage des données** : moyenne glissante pour filtrer le bruit de mesure.
 * **Chronométrage automatique** : normalisation des sessions (ex. 60 secondes) pour comparer les résultats entre utilisateurs.
 
-#### 💾 Persistance et Exportation (JSON)
+#### Persistance et Exportation (JSON)
 
 L’interface permet d’exporter les données pour un suivi à long terme :
 
@@ -356,27 +356,27 @@ L’interface permet d’exporter les données pour un suivi à long terme :
 
 L’intégration d’une WebSocket et d’une interface web personnalisable apporte plusieurs avantages stratégiques pour le projet **Home Trainer**.
 
-#### 🎨 Personnalisation de l’expérience utilisateur
+#### Personnalisation de l’expérience utilisateur
 Chaque coach ou utilisateur peut disposer d’un tableau de bord adapté à ses besoins :
 * Choix des métriques à afficher (GSR, fréquence cardiaque, etc.).
 * Design et organisation des graphiques et indicateurs.
 * Interaction en temps réel avec la session (lancer, mettre en pause, exporter les données).
 
-### 🔗 Interopérabilité et modularité
+### Interopérabilité et modularité
 Les données collectées peuvent être exploitées par différents systèmes ou applications :
 * Applications web ou mobiles externes.
 * Logiciels d’analyse statistique ou de suivi de performance.
 * Intégration facile de nouveaux capteurs ou modules sans modifier le microcontrôleur.
 
-#### 📊 Collecte et analyse avancée
+#### Collecte et analyse avancée
 L’architecture permet de centraliser les informations issues de plusieurs capteurs et utilisateurs pour obtenir des statistiques globales et des tendances sur le stress et la performance.
 
-#### ⚙️ Découplage Front-End / Back-End
+#### Découplage Front-End / Back-End
 * L’Arduino se concentre sur la collecte des données physiologiques.
 * Node-RED gère le traitement et la diffusion via MQTT/WebSocket.
 * L’interface web ne s’occupe que de l’affichage, des calculs légers et de l’interaction avec l’utilisateur, permettant une maintenance et une évolution simplifiées.
 
-#### 🚀 Base pour évolutions futures
+#### Base pour évolutions futures
 Cette architecture prépare le projet à accueillir de nouvelles fonctionnalités :
 * Nouvelles métriques ou capteurs.
 * Analyse en temps réel plus complexe.
