@@ -81,7 +81,7 @@ Le projet s'appuie sur plusieurs bibliothèques standards pour assurer la robust
 
 ---
 
-### ⚙️ Architecture du Logiciel
+### Architecture du Logiciel
 
 Le code est structuré de manière **non-bloquante**. L'utilisation de la fonction `delay()` a été proscrite au profit de `millis()` pour garantir que l'ESP32 reste à l'écoute du réseau en permanence.
 
@@ -157,7 +157,7 @@ Node-RED agit comme une **passerelle intelligente (Gateway)**. Il centralise les
 
 ---
 
-### ⚙️ Architecture du Flux
+### Architecture du Flux
 
 Le traitement des données suit une chaîne logique optimisée pour le temps réel :
 
@@ -240,7 +240,7 @@ La création du point d'accès s'effectue via un nœud **`websocket out`**. Il a
 * **Diffusion (Broadcast)** : Permet à plusieurs utilisateurs de suivre la session simultanément, utile pour un coach ou plusieurs observateurs.
 
 
-⚠️ En environnement local, il est nécessaire de vérifier que les connexions WebSocket sont autorisées (pare-feu, réseau local, etc.).
+En environnement local, il est nécessaire de vérifier que les connexions WebSocket sont autorisées (pare-feu, réseau local, etc.).
 
 > **Note technique** : Le nœud WebSocket est configuré en mode "Listen on", ce qui signifie que c'est le serveur Node-RED qui attend que le navigateur vienne se connecter à lui.
 
