@@ -12,7 +12,7 @@ Un module basé sur **Arduino** mesurant la **GSR (Galvanic Skin Response)**, af
 (à faire)
 
 
-### 1. Rôle de chaque composant
+### Rôle de chaque composant
 - **GSR Sensor** : mesure la conductance de la peau  
 - **Arduino** : lit le capteur, contrôle le buzzer et l’écran  
 - **MQTT Broker** : relai des données vers Node-RED  
