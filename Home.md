@@ -9,7 +9,7 @@ Un module basé sur **Arduino** mesurant la **GSR (Galvanic Skin Response)**, af
 
 ## Diagramme général
 
-(à faire)
+<img width="853" height="404" alt="image" src="https://github.com/user-attachments/assets/2d7c24b3-cfe3-4583-80f4-d2052258bfe8" />
 
 
 ### Rôle de chaque composant
