@@ -79,7 +79,7 @@ Avec un ensemble de capteurs adaptés, il serait possible de créer un véritabl
 
 **Problème :** Le GSR est conçu pour des tests psychologiques (détecteur de mensonge, mesure d'émotions), pas pour le monitoring sportif.
 
-**Cause :** Contrainte matérielle (capteurs disponibles au laboratoire).
+**Cause :** Contrainte matérielle (capteurs disponibles en cours).
 
 **Leçon apprise :** Toujours valider l'adéquation capteur/use case **avant** le développement.
 
