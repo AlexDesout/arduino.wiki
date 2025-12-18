@@ -134,7 +134,7 @@ La création d'un dashboard web personnalisé va au-delà des attentes du projet
 - Visualisation temps réel avec Chart.js
 - Export JSON des sessions
 - Chronométrage automatique
-- Base pour une future application mobile
+- Base pour une future application web/mobile
 
 ---
 
