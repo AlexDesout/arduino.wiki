@@ -183,6 +183,5 @@ Le module actuel est une **base architecturale solide** pour un futur Home Train
 
 ### Auto-évaluation
 - Système opérationnel et réactif
-- Documentation complète et honnête
 - Capteur inadapté (contrainte matérielle assumée)
 - Excellente base pour itérations futures
