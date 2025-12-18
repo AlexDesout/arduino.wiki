@@ -46,8 +46,6 @@ Le module GSR constitue une **démonstration technologique valable** (chaîne Io
 - Peu sensible à la transpiration
 - Interprétation claire et directe
 
-**Implémentation estimée :** 2 jours de développement
-
 #### Autres capteurs pertinents
 
 - **Cadence de pédalage** : Capteur magnétique ou accéléromètre
