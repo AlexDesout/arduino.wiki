@@ -1,9 +1,17 @@
-# Module Santé sur Arduino
+# Module de Monitoring Physiologique pour Home Trainer
 
 <img width="852" height="473" alt="capteurs" src="https://github.com/user-attachments/assets/f8ade581-3373-410c-b79f-fe3b877c10d7" />
 
+## Présentation
 
-Un module basé sur **Arduino** mesurant la **GSR (Galvanic Skin Response)**, affichant les informations sur un écran OLED, jouant des mélodies adaptées selon le niveau de stress, envoyant les données via **MQTT** vers Node-RED et un **dashboard web** via WebSocket.
+Ce module intègre un **capteur GSR (Galvanic Skin Response)** pour mesurer la réponse électrodermale de la peau, permettant une évaluation du niveau de stress en temps réel.
+
+**Le système complet comprend :**
+- Acquisition : Capteur GSR Grove + Arduino UNO R4 WiFi
+- Feedback immédiat : Alertes sonores (buzzer) et visuelles (OLED)
+- Transmission : Communication MQTT vers écosystème Node-RED
+- Visualisation : Dashboard web temps réel via WebSocket
+- Export : Données de session au format JSON
 
 ---
 
@@ -380,7 +388,6 @@ Cette architecture prépare le projet à accueillir de nouvelles fonctionnalité
 * Analyse en temps réel plus complexe.
 * Interface multi-utilisateur ou collaborative pour le suivi de sessions collectives.
 
-> L’ensemble crée un système flexible, évolutif et adapté aux besoins du Home Trainer, offrant un suivi précis et interactif du stress et de la performance pendant l’entraînement.
 
 
 
