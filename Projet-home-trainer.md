@@ -3,9 +3,9 @@
 ### Fonctionnement en conditions contrôlées
 
 Le module fonctionne correctement lors des tests sur table :
-- ✅ Acquisition GSR stable (lecture toutes les 10s)
-- ✅ Communication MQTT fiable vers Node-RED
-- ✅ Dashboard web réactif avec visualisation temps réel
+- Acquisition GSR stable (lecture toutes les 10s)
+- Communication MQTT fiable vers Node-RED
+- Dashboard web réactif avec visualisation temps réel
 
 ### Problématiques identifiées en usage réel
 
@@ -182,7 +182,7 @@ Ce projet constitue une **preuve de concept réussie** d'un système de monitori
 Le module actuel est une **base architecturale solide** pour un futur Home Trainer instrumenté. Il suffirait de remplacer le capteur GSR par un capteur de fréquence cardiaque pour obtenir un système exploitable.
 
 ### Auto-évaluation
-- ✅ Système opérationnel et réactif
-- ✅ Documentation complète et honnête
-- ⚠️ Capteur inadapté (contrainte matérielle assumée)
-- 🚀 Excellente base pour itérations futures
+- Système opérationnel et réactif
+- Documentation complète et honnête
+- Capteur inadapté (contrainte matérielle assumée)
+- Excellente base pour itérations futures
