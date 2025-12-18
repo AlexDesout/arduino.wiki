@@ -358,36 +358,6 @@ L’interface permet d’exporter les données pour un suivi à long terme :
 
 <img width="1119" height="441" alt="Capture d&#39;écran 2025-12-01 213435" src="https://github.com/user-attachments/assets/265ac9ad-acf4-4265-a798-0b02b59712a3" />
 
-### 5. Intérêt pour le projet Home Trainer
-
-L’intégration d’une WebSocket et d’une interface web personnalisable apporte plusieurs avantages stratégiques pour le projet **Home Trainer**.
-
-#### Personnalisation de l’expérience utilisateur
-Chaque coach ou utilisateur peut disposer d’un tableau de bord adapté à ses besoins :
-* Choix des métriques à afficher (GSR, fréquence cardiaque, etc.).
-* Design et organisation des graphiques et indicateurs.
-* Interaction en temps réel avec la session (lancer, mettre en pause, exporter les données).
-
-### Interopérabilité et modularité
-Les données collectées peuvent être exploitées par différents systèmes ou applications :
-* Applications web ou mobiles externes.
-* Logiciels d’analyse statistique ou de suivi de performance.
-* Intégration facile de nouveaux capteurs ou modules sans modifier le microcontrôleur.
-
-#### Collecte et analyse avancée
-L’architecture permet de centraliser les informations issues de plusieurs capteurs et utilisateurs pour obtenir des statistiques globales et des tendances sur le stress et la performance.
-
-#### Découplage Front-End / Back-End
-* L’Arduino se concentre sur la collecte des données physiologiques.
-* Node-RED gère le traitement et la diffusion via MQTT/WebSocket.
-* L’interface web ne s’occupe que de l’affichage, des calculs légers et de l’interaction avec l’utilisateur, permettant une maintenance et une évolution simplifiées.
-
-#### Base pour évolutions futures
-Cette architecture prépare le projet à accueillir de nouvelles fonctionnalités :
-* Nouvelles métriques ou capteurs.
-* Analyse en temps réel plus complexe.
-* Interface multi-utilisateur ou collaborative pour le suivi de sessions collectives.
-
 
 
 
