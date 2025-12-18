@@ -20,8 +20,6 @@ Un module basé sur **Arduino** mesurant la **GSR (Galvanic Skin Response)**, af
 - **OLED Display** : affichage en temps réel  
 - **Buzzer GT520** : alertes sonores selon seuils  
 
-> **Pourquoi ce projet ?** Mesurer la réponse physiologique et intégrer le module dans Home Trainer.
-
 ---
 
 ## Prérequis
