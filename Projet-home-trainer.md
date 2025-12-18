@@ -1,5 +1,3 @@
-# Prise de Recul sur le Projet
-
 ## Intégration du module GSR dans le Home Trainer
 
 ### Fonctionnement en conditions contrôlées
