@@ -161,9 +161,7 @@ La création d'un dashboard web personnalisé va au-delà des attentes du projet
 
 **Changements prioritaires :**
 1. Choisir un capteur HR (MAX30102) dès le départ
-2. Mettre en place des tests utilisateurs dès la semaine 2
-3. Ajouter une base de données pour la persistance
-4. Documenter au fil de l'eau plutôt qu'en fin de projet
+2. Ajouter une base de données pour la persistance
 
 **Ce qu'on garderait tel quel :**
 1. Architecture MQTT/WebSocket (efficace et modulaire)
